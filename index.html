@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#041b2b">
-<title>PELAGIC — Field Test 0.5</title>
+<title>PELAGIC — Field Test 0.7</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#041b2b;color:#e8faff;font-family:system-ui,-apple-system,sans-serif;touch-action:none}
@@ -12,7 +12,6 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#041b2b;col
 #hud{position:fixed;inset:env(safe-area-inset-top) 0 auto;padding:10px 18px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;text-shadow:0 2px 8px #00131f}
 .brand{font-size:15px;font-weight:850;letter-spacing:.24em}.sub{font-size:9px;letter-spacing:.16em;opacity:.72}
 .stats{display:flex;gap:18px}.stat{min-width:84px}.label{font-size:9px;letter-spacing:.15em;opacity:.8;margin-bottom:4px}.track{height:5px;background:#d9faff35;border-radius:8px;overflow:hidden}.fill{height:100%;width:86%;background:#76e5ec;transition:width .12s,background .2s}.value{font-size:12px;font-variant-numeric:tabular-nums}
-#mission{position:fixed;top:62px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.12em;text-align:center;padding:6px 12px;border:1px solid #d5faff30;border-radius:20px;background:#05283bdc;pointer-events:none;white-space:nowrap;max-width:85vw;overflow:hidden;text-overflow:ellipsis}
 #controls{position:fixed;inset:auto 0 calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;padding:0 20px;pointer-events:none}
 #stickZone{width:138px;height:118px;position:relative;pointer-events:auto;touch-action:none}
 #stickBase{position:absolute;width:112px;height:112px;left:8px;top:3px;border-radius:50%;border:1px solid #c8f6ff66;background:#052c4080;backdrop-filter:blur(5px)}
@@ -20,18 +19,17 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#041b2b;col
 #rightControls{display:flex;gap:12px;align-items:end;pointer-events:auto}
 .action{width:66px;height:66px;border-radius:50%;border:1px solid #c8f6ff88;background:#052c40bb;color:#eaffff;font-size:10px;font-weight:700;letter-spacing:.08em;backdrop-filter:blur(6px);touch-action:none}
 .action.primary{width:76px;height:76px;background:#0b6072bb}
-#toast{position:fixed;left:50%;top:calc(98px + env(safe-area-inset-top));transform:translateX(-50%);font-size:11px;letter-spacing:.08em;background:#031b2bed;border:1px solid #b9f4ff66;border-radius:18px;padding:8px 13px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis;z-index:4}
+ #toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);font-size:11px;letter-spacing:.08em;background:#031b2bed;border:1px solid #b9f4ff66;border-radius:18px;padding:8px 13px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis;z-index:4}
 #blackout{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:6;transition:opacity .25s}#death{display:none;position:fixed;inset:0;z-index:8;background:#02090ff2;align-items:center;justify-content:center;text-align:center;padding:28px}#death .panel{max-width:340px}#death h2{letter-spacing:.18em;font-size:20px}#death p{opacity:.75;font-size:13px;line-height:1.6}#restart{margin-top:14px;padding:13px 22px;border:1px solid #9deaf0;border-radius:24px;background:#0b6072;color:#fff;font-weight:700}#portrait{display:none;position:fixed;inset:0;background:#041b2b;z-index:10;align-items:center;justify-content:center;text-align:center;padding:30px}
 #portrait .inner{max-width:280px}.rotate{font-size:42px;margin-bottom:16px}
 @media(orientation:portrait){#portrait{display:flex}}
 button{outline:none;-webkit-tap-highlight-color:transparent}
-@media(orientation:landscape) and (max-height:430px){#mission{top:48px}.action{width:58px;height:58px}.action.primary{width:66px;height:66px}#stickZone{transform:scale(.88);transform-origin:bottom left}#controls{padding:0 14px}}
+@media(orientation:landscape) and (max-height:430px){#toast{top:calc(8px + env(safe-area-inset-top))}.action{width:58px;height:58px}.action.primary{width:66px;height:66px}#stickZone{transform:scale(.88);transform-origin:bottom left}#controls{padding:0 14px}}
 </style>
 </head>
 <body>
 <div id="game"></div>
-<div id="hud"><div><div class="brand">PELAGIC</div><div class="sub">FIELD TEST · 0.6</div></div><div class="stats"><div class="stat"><div class="label">OXYGEN</div><div class="track"><div class="fill" id="oxygenFill"></div></div><div class="value" id="oxygenValue">100%</div></div><div class="stat"><div class="label">DEPTH</div><div class="value" id="depthValue">0 m</div></div><div class="stat"><div class="label">SAMPLES</div><div class="value" id="sampleValue">0</div></div></div></div>
-<div id="mission">ЗАДАЧА: ИССЛЕДУЙ НЕИЗВЕСТНЫЙ ОКЕАН</div>
+<div id="hud"><div><div class="brand">PELAGIC</div><div class="sub">FIELD TEST · 0.7</div></div><div class="stats"><div class="stat"><div class="label">OXYGEN</div><div class="track"><div class="fill" id="oxygenFill"></div></div><div class="value" id="oxygenValue">100%</div></div><div class="stat"><div class="label">DEPTH</div><div class="value" id="depthValue">0 m</div></div><div class="stat"><div class="label">SAMPLES</div><div class="value" id="sampleValue">0</div></div></div></div>
 <div id="controls">
  <div id="stickZone"><div id="stickBase"></div><div id="stick"></div></div>
  <div id="rightControls"><button class="action" id="dive">НЫРНУТЬ</button><button class="action primary" id="rise">ВСПЛЫТЬ</button><button class="action" id="use">ДЕЙСТВИЕ</button></div>
@@ -41,12 +39,12 @@ button{outline:none;-webkit-tap-highlight-color:transparent}
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const root=document.getElementById('game');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x06364b);const underwaterFog=new THREE.FogExp2(0x06364b,.027);const surfaceFog=new THREE.Fog(0x8dbdca,10,95);scene.fog=underwaterFog;
-const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,220);camera.position.set(0,1.35,7);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x031b24);const underwaterFog=new THREE.FogExp2(0x031b24,.032);const surfaceFog=new THREE.Fog(0x9bb7b5,10,95);scene.fog=underwaterFog;
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,1200);camera.position.set(0,1.35,7);
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0x9beaff,0x08212b,1.15));
-const sun=new THREE.DirectionalLight(0x7ad8e9,1.1);sun.position.set(-8,15,5);scene.add(sun);
-const floorMat=new THREE.MeshStandardMaterial({color:0x263e3a,roughness:1});
+scene.add(new THREE.HemisphereLight(0x80b9b9,0x07191b,.92));
+const sun=new THREE.DirectionalLight(0x78aeb0,.9);sun.position.set(-8,15,5);scene.add(sun);
+const floorMat=new THREE.MeshStandardMaterial({color:0x28332d,roughness:1});
 const SURFACE_Y=0,FLOOR_Y=-31;const floorGeo=new THREE.PlaneGeometry(180,180,48,48);floorGeo.rotateX(-Math.PI/2);const floorAttr=floorGeo.attributes.position;for(let i=0;i<floorAttr.count;i++){const x=floorAttr.getX(i),z=floorAttr.getZ(i);floorAttr.setY(i,Math.sin(x*.11)*.34+Math.cos(z*.095)*.28+Math.sin((x+z)*.045)*.5)}floorGeo.computeVertexNormals();const floor=new THREE.Mesh(floorGeo,floorMat);floor.position.y=FLOOR_Y;scene.add(floor);
 const grid=new THREE.GridHelper(180,45,0x31645e,0x234943);grid.position.y=FLOOR_Y+.04;grid.material.transparent=true;grid.material.opacity=.18;scene.add(grid);
 const rockMat=new THREE.MeshStandardMaterial({color:0x52645d,roughness:1});const rockColliders=[];
@@ -61,26 +59,24 @@ for(let i=0;i<205;i++){const x=(rand()-.5)*115,z=(rand()-.5)*115;if(Math.hypot(x
 const fishMat=new THREE.MeshStandardMaterial({color:0xa5d9c8,roughness:.55});
 const fishGroup=new THREE.Group();scene.add(fishGroup);
 for(let i=0;i<18;i++){const f=new THREE.Group();const bodyMesh=new THREE.Mesh(new THREE.SphereGeometry(.19+rand()*.08,10,7),fishMat);bodyMesh.scale.set(1.55,.72,.68);f.add(bodyMesh);const tail=new THREE.Mesh(new THREE.BufferGeometry(),fishMat);const tailShape=new THREE.Shape();tailShape.moveTo(0,0);tailShape.lineTo(-.38,.22);tailShape.lineTo(-.32,0);tailShape.lineTo(-.38,-.22);tailShape.closePath();const tailMesh=new THREE.Mesh(new THREE.ShapeGeometry(tailShape),fishMat);tailMesh.position.x=-.3;f.add(tailMesh);const fin=new THREE.Mesh(new THREE.ConeGeometry(.08,.23,4),fishMat);fin.rotation.z=Math.PI/2;fin.position.set(0,.12,0);f.add(fin);f.position.set((rand()-.5)*36,-4-rand()*12,-7-rand()*45);f.userData={origin:f.position.clone(),phase:rand()*6.28,speed:.7+rand()*.7};fishGroup.add(f)}
-// Ancient structures: the ocean floor is part of a much larger, unknown system.
-const ruinMat=new THREE.MeshStandardMaterial({color:0x344e59,metalness:.62,roughness:.48,emissive:0x092d39,emissiveIntensity:.55});
-const ruinGlow=new THREE.MeshStandardMaterial({color:0x75eaff,emissive:0x1c9db8,emissiveIntensity:1.35,metalness:.2,roughness:.3});
-for(let i=0;i<8;i++){const a=i*Math.PI/4+0.3,rad=18+(i%3)*8,x=Math.cos(a)*rad,z=Math.sin(a)*rad;
- const pillar=new THREE.Group();pillar.position.set(x,FLOOR_Y,z);
- const base=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.45,.65,6),ruinMat);base.position.y=.32;pillar.add(base);
- const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.38,.72,4.4,6),ruinMat);shaft.position.y=2.7;pillar.add(shaft);
- const crown=new THREE.Mesh(new THREE.OctahedronGeometry(.78,0),ruinGlow);crown.position.y=5.1;pillar.add(crown);
- const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.075,6,18),ruinGlow);ring.position.y=3.5;ring.rotation.x=Math.PI/2;pillar.add(ring);
- scene.add(pillar)}
 const crystalMat=new THREE.MeshStandardMaterial({color:0x64d9e8,emissive:0x146c83,emissiveIntensity:1.1,metalness:.18,roughness:.28});const sampleNodes=[];for(let i=0;i<10;i++){const node=new THREE.Group();const x=(rand()-.5)*68,z=(rand()-.5)*68;if(Math.hypot(x,z)<9){i--;continue}for(let k=0;k<3;k++){const h=.45+rand()*.75;const shard=new THREE.Mesh(new THREE.OctahedronGeometry(.22+rand()*.12,0),crystalMat);shard.scale.y=1.1+h;shard.position.set((rand()-.5)*.36,h*.42,(rand()-.5)*.36);shard.rotation.set(rand(),rand(),rand());node.add(shard)}node.position.set(x,FLOOR_Y+.18,z);scene.add(node);sampleNodes.push({group:node,active:true})}
-const surfaceGeo=new THREE.PlaneGeometry(240,240,64,64);surfaceGeo.rotateX(-Math.PI/2);const surfacePos=surfaceGeo.attributes.position;for(let i=0;i<surfacePos.count;i++){const x=surfacePos.getX(i),z=surfacePos.getZ(i);surfacePos.setY(i,Math.sin(x*.075)*.045+Math.cos(z*.06)*.035)}surfaceGeo.computeVertexNormals();const surfaceMat=new THREE.MeshBasicMaterial({color:0x54b8c8,transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false});const oceanSurface=new THREE.Mesh(surfaceGeo,surfaceMat);oceanSurface.position.y=SURFACE_Y;scene.add(oceanSurface);
-const skyLight=new THREE.DirectionalLight(0xffedcf,1.65);skyLight.position.set(-25,35,12);scene.add(skyLight);
-const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(3.2,16,12),new THREE.MeshBasicMaterial({color:0xffe8b8}));
-sunDisc.position.set(-24,17,-42);scene.add(sunDisc);
-const sunHalo=new THREE.Mesh(new THREE.TorusGeometry(5.2,.09,6,48),new THREE.MeshBasicMaterial({color:0xc9f5ff,transparent:true,opacity:.62}));
+const surfaceGeo=new THREE.PlaneGeometry(240,240,64,64);surfaceGeo.rotateX(-Math.PI/2);const surfacePos=surfaceGeo.attributes.position;for(let i=0;i<surfacePos.count;i++){const x=surfacePos.getX(i),z=surfacePos.getZ(i);surfacePos.setY(i,Math.sin(x*.075)*.045+Math.cos(z*.06)*.035)}surfaceGeo.computeVertexNormals();const surfaceMat=new THREE.MeshBasicMaterial({color:0x17434a,transparent:true,opacity:.58,side:THREE.DoubleSide,depthWrite:false});const oceanSurface=new THREE.Mesh(surfaceGeo,surfaceMat);oceanSurface.position.y=SURFACE_Y;scene.add(oceanSurface);
+const skyLight=new THREE.DirectionalLight(0xffe6c1,1.35);skyLight.position.set(-260,110,-520);scene.add(skyLight);
+const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(8,20,16),new THREE.MeshBasicMaterial({color:0xffe5b7}));
+sunDisc.position.set(-260,110,-520);scene.add(sunDisc);
+const sunHalo=new THREE.Mesh(new THREE.TorusGeometry(13,.16,8,56),new THREE.MeshBasicMaterial({color:0xb8d7ce,transparent:true,opacity:.36}));
 sunHalo.position.copy(sunDisc.position);sunHalo.rotation.x=.22;scene.add(sunHalo);
-const beamMat=new THREE.MeshBasicMaterial({color:0x9cecff,transparent:true,opacity:.045,depthWrite:false,side:THREE.DoubleSide});
-for(let i=0;i<7;i++){const beam=new THREE.Mesh(new THREE.CylinderGeometry(.35,2.4,29,8,1,true),beamMat);beam.position.set(-22+i*7,-13,-24-(i%3)*9);beam.rotation.z=(i-3)*-.055;scene.add(beam)}
-const ambientUnderwater=new THREE.AmbientLight(0x5bb9cc,.48);scene.add(ambientUnderwater);
+// Broad, broken ribbons of caustic light drift slowly; no rigid cone-shaped spotlights.
+const lightRibbons=[];
+for(let i=0;i<9;i++){
+ const w=2.2+(i%4)*1.25,h=36+(i%3)*13;
+ const geo=new THREE.BufferGeometry();
+ const verts=new Float32Array([-w*.55,h*.5,0,w*.5,h*.5,0,w*.34,-h*.5,0,-w*.38,-h*.5,0]);
+ geo.setAttribute('position',new THREE.BufferAttribute(verts,3));geo.setIndex([0,1,2,0,2,3]);geo.computeVertexNormals();
+ const mat=new THREE.MeshBasicMaterial({color:0x8abbb1,transparent:true,opacity:.025,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
+ const ribbon=new THREE.Mesh(geo,mat);ribbon.position.set(-18+i*5,-8,-17-(i%3)*11);ribbon.rotation.z=(i-4)*.08;scene.add(ribbon);lightRibbons.push({mesh:ribbon,phase:i*1.7,base:ribbon.rotation.z});
+}
+const ambientUnderwater=new THREE.AmbientLight(0x4c8584,.34);scene.add(ambientUnderwater);
 const body=new THREE.Group();const suitMat=new THREE.MeshStandardMaterial({color:0x263f4c,roughness:.9});const suitLight=new THREE.MeshStandardMaterial({color:0x9bdde0,roughness:.62});const suitDark=new THREE.MeshStandardMaterial({color:0x142c38,roughness:1});const suitJoint=new THREE.MeshStandardMaterial({color:0x527582,roughness:.7});const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.36,.72,4,8),suitMat);torso.position.set(0,-.94,-.82);body.add(torso);const chest=new THREE.Mesh(new THREE.BoxGeometry(.46,.3,.14),suitDark);chest.position.set(0,-.72,-1.12);body.add(chest);const chestMark=new THREE.Mesh(new THREE.BoxGeometry(.18,.065,.035),suitLight);chestMark.position.set(0,-.7,-1.205);body.add(chestMark);for(const side of [-1,1]){const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.22,12,9),suitMat);shoulder.position.set(side*.46,-.49,-.77);body.add(shoulder);const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.42,5,9),suitMat);upper.position.set(side*.54,-.54,-.91);upper.rotation.z=side*-.24;body.add(upper);const elbow=new THREE.Mesh(new THREE.SphereGeometry(.16,9,7),suitJoint);elbow.position.set(side*.62,-.69,-.99);body.add(elbow);const forearm=new THREE.Mesh(new THREE.CapsuleGeometry(.145,.48,5,9),suitMat);forearm.position.set(side*.67,-.55,-1.08);forearm.rotation.z=side*-.14;body.add(forearm);const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.13,12),suitLight);cuff.rotation.z=Math.PI/2;cuff.position.set(side*.75,-.56,-1.12);body.add(cuff);const glove=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),suitDark);glove.position.set(side*.79,-.56,-1.2);body.add(glove);for(let finger=0;finger<3;finger++){const digit=new THREE.Mesh(new THREE.CapsuleGeometry(.035,.13,3,5),suitDark);digit.position.set(side*(.79+(finger-1)*.07),-.68,-1.28);body.add(digit)}}const collar=new THREE.Mesh(new THREE.TorusGeometry(.24,.055,8,14),suitLight);collar.position.set(0,-.48,-.83);body.add(collar);camera.add(body);scene.add(camera);
 const particles=new THREE.BufferGeometry(),positions=new Float32Array(450*3);for(let i=0;i<450;i++){positions[i*3]=(rand()-.5)*60;positions[i*3+1]=(rand()-.5)*25;positions[i*3+2]=(rand()-.5)*60}particles.setAttribute('position',new THREE.BufferAttribute(positions,3));const dust=new THREE.Points(particles,new THREE.PointsMaterial({color:0xb6edf0,size:.045,transparent:true,opacity:.48}));scene.add(dust);
 let yaw=0,pitch=0,oxygen=100,depth=0,oxygenWarned=false,rising=false,diving=false,dead=false,blackout=0,samples=0;const move={x:0,y:0};const raycaster=new THREE.Raycaster();raycaster.far=3.6;let last=performance.now();let toastTimer;
@@ -102,17 +98,20 @@ function bindHold(id,set){const el=document.getElementById(id);el.addEventListen
 bindHold('rise',v=>rising=v);bindHold('dive',v=>diving=v);
 document.getElementById("use").addEventListener("click",()=>{if(camera.position.y>FLOOR_Y+3){toast("ДЛЯ СБОРА НУЖНО ПОГРУЗИТЬСЯ");return}raycaster.setFromCamera(new THREE.Vector2(0,0),camera);const targets=sampleNodes.filter(n=>n.active).flatMap(n=>n.group.children);const hit=raycaster.intersectObjects(targets,false)[0];if(!hit){toast("НАВЕДИСЬ НА СВЕТЯЩИЙСЯ ОБРАЗЕЦ");return}const node=sampleNodes.find(n=>n.active&&n.group.children.includes(hit.object));if(node){node.active=false;scene.remove(node.group);samples++;document.getElementById("sampleValue").textContent=samples;toast("ОБРАЗЕЦ СОБРАН · "+samples)}});document.getElementById('restart').addEventListener('click',()=>{camera.position.set(0,1.35,7);yaw=0;pitch=0;oxygen=100;depth=0;dead=false;blackout=0;oxygenWarned=false;document.getElementById('death').style.display='none';document.getElementById('blackout').style.opacity=0;samples=0;document.getElementById('sampleValue').textContent='0';sampleNodes.forEach(n=>{n.active=true;if(!n.group.parent)scene.add(n.group)});updateHud();toast('ЭКСПЕДИЦИЯ НАЧИНАЕТСЯ СНОВА')});
 document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
  if(dead){blackout=Math.min(1,blackout+dt*.22);document.getElementById("blackout").style.opacity=blackout;renderer.render(scene,camera);if(blackout>=1)document.getElementById("death").style.display="flex";return}
  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
  const oldX=camera.position.x,oldZ=camera.position.z;camera.position.addScaledVector(forward,move.y*4.2*dt);camera.position.addScaledVector(right,move.x*4.2*dt);
  for(const o of rockColliders){if(camera.position.y>FLOOR_Y+o.h+1.35)continue;const dx=camera.position.x-o.x,dz=camera.position.z-o.z,dist=Math.hypot(dx,dz),min=o.r+.34;if(dist<min&&dist>.0001){camera.position.x=o.x+dx/dist*min;camera.position.z=o.z+dz/dist*min}}for(const f of fishGroup.children){if(Math.abs(camera.position.y-f.position.y)>.8)continue;const dx=camera.position.x-f.position.x,dz=camera.position.z-f.position.z,dist=Math.hypot(dx,dz),min=.62;if(dist<min&&dist>.001){camera.position.x=f.position.x+dx/dist*min;camera.position.z=f.position.z+dz/dist*min}}
  if(rising)camera.position.y=Math.min(SURFACE_Y+1.4,camera.position.y+3.6*dt);else if(diving)camera.position.y=Math.max(FLOOR_Y+1.2,camera.position.y-3.6*dt);
- if(camera.position.y>SURFACE_Y+.15){scene.background.set(0x9abfc5);scene.fog=surfaceFog;surfaceMat.opacity=.78}else{scene.background.set(0x06364b);scene.fog=underwaterFog;surfaceMat.opacity=.38}
+ if(camera.position.y>SURFACE_Y+.15){scene.background.set(0x9bb7b5);scene.fog=surfaceFog;surfaceMat.opacity=.78}else{scene.background.set(0x031b24);scene.fog=underwaterFog;surfaceMat.opacity=.48}
  camera.position.x=THREE.MathUtils.clamp(camera.position.x,-42,42);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-42,42);
  camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
  depth=Math.max(0,Math.round(SURFACE_Y-camera.position.y));if(camera.position.y>=SURFACE_Y-.35){oxygen=Math.min(100,oxygen+38*dt);oxygenWarned=false}else{oxygen=Math.max(0,oxygen-1.45*dt);if(oxygen<25&&!oxygenWarned){toast('КИСЛОРОД НА ИСХОДЕ — ВСПЛЫВАЙ!');oxygenWarned=true}}const danger=oxygen<=0?1:(oxygen<25?(25-oxygen)/25:0);document.getElementById("blackout").style.opacity=oxygen<=0?Math.min(.72,blackout+.13):danger*.34;if(oxygen<=0){dead=true;blackout=0;rising=diving=false}updateHud();
- kelpBlades.forEach(k=>{k.mesh.rotation.z=k.base+Math.sin(now*.0011+k.phase)*.12});sampleNodes.forEach(n=>{if(n.active)n.group.rotation.y=now*.00022});fishGroup.children.forEach(f=>{const p=f.userData.origin,phase=now*.00022*f.userData.speed+f.userData.phase;f.position.x=p.x+Math.sin(phase)*10+Math.sin(phase*.37)*4;f.position.y=Math.min(-1.8,p.y+Math.sin(phase*.8)*1.4);f.position.z=p.z+Math.cos(phase*.72)*12;f.rotation.y=Math.atan2(Math.sin(phase)*.7,Math.cos(phase)*.7)});
+ kelpBlades.forEach(k=>{k.mesh.rotation.z=k.base+Math.sin(now*.0011+k.phase)*.12});lightRibbons.forEach(r=>{r.mesh.rotation.z=r.base+Math.sin(now*.00018+r.phase)*.045;r.mesh.material.opacity=.018+(.012*(.5+.5*Math.sin(now*.00032+r.phase)))});sampleNodes.forEach(n=>{if(n.active)n.group.rotation.y=now*.00022});fishGroup.children.forEach(f=>{const p=f.userData.origin,phase=now*.00022*f.userData.speed+f.userData.phase;f.position.x=p.x+Math.sin(phase)*10+Math.sin(phase*.37)*4;f.position.y=Math.min(-1.8,p.y+Math.sin(phase*.8)*1.4);f.position.z=p.z+Math.cos(phase*.72)*12;f.rotation.y=Math.atan2(Math.sin(phase)*.7,Math.cos(phase)*.7)});
  dust.rotation.y=now*.000025;renderer.render(scene,camera)}
 requestAnimationFrame(animate);toast('ОСМОТРИСЬ ВОКРУГ.');
 </script>
