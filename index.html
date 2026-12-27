@@ -1,72 +1,93 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#061b2b">
-  <title>PELAGIC — Prototype 0.1</title>
-  <style>
-    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061b2b;color:#e8f7ff;font-family:system-ui,-apple-system,sans-serif;touch-action:none}
-    canvas{display:block;width:100%;height:100%}
-    #hud{position:fixed;inset:env(safe-area-inset-top) 0 auto;padding:18px;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 2px 8px #00131f}
-    .brand{font-weight:800;letter-spacing:.22em;font-size:17px}.sub{font-size:10px;letter-spacing:.18em;opacity:.7;margin-top:3px}
-    .meter{width:112px;margin-top:4px}.meter-label{font-size:10px;letter-spacing:.12em;margin-bottom:5px}.track{height:5px;background:#ffffff30;border-radius:8px;overflow:hidden}.fill{height:100%;width:86%;background:#76e5ec;border-radius:8px}
-    #hint{position:fixed;left:50%;top:19%;transform:translateX(-50%);font-size:12px;letter-spacing:.12em;text-align:center;opacity:.75;white-space:nowrap;pointer-events:none}
-    #controls{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;padding:0 22px;align-items:end}
-    .pad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px;gap:5px}
-    button{border:1px solid #c8f6ff55;background:#062b3c88;color:#e8faff;border-radius:16px;font-size:20px;backdrop-filter:blur(8px);width:52px;height:52px;touch-action:none}
-    button:active{background:#1b718488}.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}
-    #look{width:82px;height:82px;border-radius:50%;font-size:11px;letter-spacing:.08em}
-    @media(min-width:700px){#controls{max-width:760px;margin:auto}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#041b2b">
+<title>PELAGIC — Field Test 0.2</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#041b2b;color:#e8faff;font-family:system-ui,-apple-system,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;inset:env(safe-area-inset-top) 0 auto;padding:10px 18px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;text-shadow:0 2px 8px #00131f}
+.brand{font-size:15px;font-weight:850;letter-spacing:.24em}.sub{font-size:9px;letter-spacing:.16em;opacity:.72}
+.stats{display:flex;gap:18px}.stat{min-width:84px}.label{font-size:9px;letter-spacing:.15em;opacity:.8;margin-bottom:4px}.track{height:5px;background:#d9faff35;border-radius:8px;overflow:hidden}.fill{height:100%;width:86%;background:#76e5ec}.value{font-size:12px;font-variant-numeric:tabular-nums}
+#mission{position:fixed;top:66px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.12em;text-align:center;padding:7px 12px;border:1px solid #d5faff30;border-radius:20px;background:#05283b70;pointer-events:none;white-space:nowrap}
+#crosshair{position:fixed;left:50%;top:50%;width:7px;height:7px;border:1px solid #d8faffaa;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#controls{position:fixed;inset:auto 0 calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;padding:0 20px;pointer-events:none}
+#stickZone{width:138px;height:118px;position:relative;pointer-events:auto;touch-action:none}
+#stickBase{position:absolute;width:112px;height:112px;left:8px;top:3px;border-radius:50%;border:1px solid #c8f6ff66;background:#052c4080;backdrop-filter:blur(5px)}
+#stick{position:absolute;width:48px;height:48px;left:40px;top:35px;border-radius:50%;background:#9beaf0aa;border:1px solid #e6ffff;box-shadow:0 0 18px #69dce477;pointer-events:none}
+#rightControls{display:flex;gap:12px;align-items:end;pointer-events:auto}
+.action{width:66px;height:66px;border-radius:50%;border:1px solid #c8f6ff88;background:#052c40bb;color:#eaffff;font-size:10px;font-weight:700;letter-spacing:.08em;backdrop-filter:blur(6px);touch-action:none}
+.action.primary{width:76px;height:76px;background:#0b6072bb}
+#toast{position:fixed;left:50%;bottom:calc(145px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:11px;letter-spacing:.08em;background:#031b2bcc;border:1px solid #b9f4ff55;border-radius:18px;padding:8px 13px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#portrait{display:none;position:fixed;inset:0;background:#041b2b;z-index:10;align-items:center;justify-content:center;text-align:center;padding:30px}
+#portrait .inner{max-width:280px}.rotate{font-size:42px;margin-bottom:16px}
+@media(orientation:portrait){#portrait{display:flex}}
+button{outline:none;-webkit-tap-highlight-color:transparent}
+@media(orientation:landscape) and (max-height:430px){#mission{top:48px}.action{width:58px;height:58px}.action.primary{width:66px;height:66px}#stickZone{transform:scale(.88);transform-origin:bottom left}#controls{padding:0 14px}}
+</style>
 </head>
 <body>
-  <canvas id="ocean" aria-label="Подводная сцена PELAGIC"></canvas>
-  <div id="hud"><div><div class="brand">PELAGIC</div><div class="sub">FIELD TEST · 0.1</div></div><div class="meter"><div class="meter-label">O₂ · 86%</div><div class="track"><div class="fill"></div></div></div></div>
-  <div id="hint">ПОДВОДНАЯ ЗОНА · НЕИЗВЕСТНАЯ ГЛУБИНА</div>
-  <div id="controls">
-    <div class="pad">
-      <button class="up" data-dir="up" aria-label="Вперёд">↑</button>
-      <button class="left" data-dir="left" aria-label="Влево">←</button>
-      <button class="down" data-dir="down" aria-label="Назад">↓</button>
-      <button class="right" data-dir="right" aria-label="Вправо">→</button>
-    </div>
-    <button id="look" aria-label="Подняться">ВСПЛЫТЬ</button>
-  </div>
-<script>
-(() => {
-  const canvas=document.getElementById('ocean'),ctx=canvas.getContext('2d');
-  let w=0,h=0,dpr=1,px=0,py=0,t=0;
-  const keys={up:false,down:false,left:false,right:false};
-  const bubbles=Array.from({length:42},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*3,s:.15+Math.random()*.5}));
-  function resize(){dpr=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
-  addEventListener('resize',resize,{passive:true});resize();
-  document.querySelectorAll('[data-dir]').forEach(b=>{
-    const dir=b.dataset.dir;
-    const on=e=>{e.preventDefault();keys[dir]=true};
-    const off=e=>{e.preventDefault();keys[dir]=false};
-    b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off);
-  });
-  const rise=document.getElementById('look');
-  rise.addEventListener('pointerdown',e=>{e.preventDefault();keys.up=true});
-  ['pointerup','pointercancel','pointerleave'].forEach(ev=>rise.addEventListener(ev,e=>{e.preventDefault();keys.up=false}));
-  let sx=0,sy=0;
-  canvas.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
-  canvas.addEventListener('pointermove',e=>{if(e.buttons){px=Math.max(-35,Math.min(35,px+(e.clientX-sx)*.08));py=Math.max(-25,Math.min(25,py+(e.clientY-sy)*.06));sx=e.clientX;sy=e.clientY}});
-  function frame(){
-    t+=.016;
-    if(keys.left)px=Math.max(-35,px-0.8);if(keys.right)px=Math.min(35,px+0.8);
-    if(keys.up)py=Math.min(25,py+0.5);if(keys.down)py=Math.max(-25,py-0.5);
-    const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0b5872');g.addColorStop(.48,'#07364f');g.addColorStop(1,'#031523');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-    for(let i=0;i<7;i++){ctx.fillStyle='rgba(115,226,235,'+(0.025+i*.004)+')';ctx.beginPath();ctx.moveTo(w*(.08+i*.14)+px,0);ctx.lineTo(w*(.2+i*.13)+px+Math.sin(t+i)*25,h);ctx.lineTo(w*(.28+i*.12)+px+Math.sin(t+i)*35,h);ctx.closePath();ctx.fill()}
-    const floor=h*.78+py;ctx.fillStyle='#061d27';ctx.beginPath();ctx.moveTo(0,floor+25);for(let x=0;x<=w+20;x+=20)ctx.lineTo(x,floor+Math.sin(x*.012+t)*9+Math.sin(x*.027)*5);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.fill();
-    for(let i=0;i<14;i++){const x=((i*137+px*2)% (w+100))-30,y=floor-18-(i%4)*13;ctx.strokeStyle='#287b78';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x-12+Math.sin(t+i)*8,y-28,x+Math.sin(t*.7+i)*16,y-58-(i%3)*12);ctx.stroke()}
-    for(let i=0;i<5;i++){const x=w*(.16+i*.17)+Math.sin(t*.5+i)*12+px,y=h*(.58+(i%2)*.08)+py*.4;ctx.fillStyle=i%2?'#8edbd2':'#c0e8d9';ctx.beginPath();ctx.ellipse(x,y,13,5,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(x+10,y);ctx.lineTo(x+21,y-7);ctx.lineTo(x+21,y+7);ctx.fill()}
-    bubbles.forEach(b=>{b.y-=b.s*.006;if(b.y<-.03){b.y=1.03;b.x=Math.random()}ctx.strokeStyle='rgba(190,245,255,.38)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(b.x*w+Math.sin(t+b.x*9)*5,b.y*h,b.r,0,Math.PI*2);ctx.stroke()});
-    requestAnimationFrame(frame);
-  }
-  frame();
-})();
+<div id="game"></div>
+<div id="hud"><div><div class="brand">PELAGIC</div><div class="sub">FIELD TEST · 0.2</div></div><div class="stats"><div class="stat"><div class="label">OXYGEN</div><div class="track"><div class="fill" id="oxygenFill"></div></div><div class="value" id="oxygenValue">86%</div></div><div class="stat"><div class="label">DEPTH</div><div class="value" id="depthValue">18 m</div></div></div></div>
+<div id="mission">ЗАДАЧА: ИССЛЕДУЙ ЗАТОПЛЕННОЕ ПЛАТО</div><div id="crosshair"></div>
+<div id="controls">
+ <div id="stickZone"><div id="stickBase"></div><div id="stick"></div></div>
+ <div id="rightControls"><button class="action" id="scan">СКАНЕР</button><button class="action primary" id="rise">ВСПЛЫТЬ</button></div>
+</div>
+<div id="toast"></div>
+<div id="portrait"><div class="inner"><div class="rotate">↻</div><b>PELAGIC рассчитана на горизонтальный экран</b><p>Поверни iPhone боком, чтобы начать погружение.</p></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const root=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x06364b);scene.fog=new THREE.FogExp2(0x06364b,.027);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);camera.position.set(0,2,7);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9beaff,0x08212b,1.15));
+const sun=new THREE.DirectionalLight(0x7ad8e9,1.1);sun.position.set(-8,15,5);scene.add(sun);
+const floorMat=new THREE.MeshStandardMaterial({color:0x263e3a,roughness:1});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(180,180,1,1),floorMat);floor.rotation.x=-Math.PI/2;floor.position.y=-9;scene.add(floor);
+const grid=new THREE.GridHelper(180,45,0x31645e,0x234943);grid.position.y=-8.96;grid.material.transparent=true;grid.material.opacity=.18;scene.add(grid);
+const rockMat=new THREE.MeshStandardMaterial({color:0x52645d,roughness:1});
+const plantMat=new THREE.MeshStandardMaterial({color:0x287c70,roughness:.8});
+let seed=17;function rand(){seed=(seed*9301+49297)%233280;return seed/233280}
+for(let i=0;i<95;i++){const x=(rand()-.5)*95,z=(rand()-.5)*95;if(Math.hypot(x,z)<7)continue;const s=.35+rand()*2.2;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),rockMat);rock.position.set(x,-9+s*.35,z);rock.scale.set(1,.55+rand()*.65,.8+rand()*.5);rock.rotation.set(rand(),rand(),rand());scene.add(rock);
+ if(i%3===0){const stem=new THREE.Mesh(new THREE.ConeGeometry(.18+rand()*.2,1.5+rand()*2,5),plantMat);stem.position.set(x+s*.4,-8+stem.geometry.parameters.height/2,z);stem.rotation.z=(rand()-.5)*.6;scene.add(stem)}}
+const fishMat=new THREE.MeshStandardMaterial({color:0xa5d9c8,roughness:.55});
+const fishGroup=new THREE.Group();scene.add(fishGroup);
+for(let i=0;i<9;i++){const f=new THREE.Group();const body=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),fishMat);body.scale.set(1.7,.7,.7);f.add(body);const tail=new THREE.Mesh(new THREE.ConeGeometry(.13,.35,4),fishMat);tail.rotation.z=-Math.PI/2;tail.position.x=-.42;f.add(tail);f.position.set((rand()-.5)*28,-2+rand()*5,-8-rand()*35);f.userData={origin:f.position.clone(),phase:rand()*6.28};fishGroup.add(f)}
+const particles=new THREE.BufferGeometry(),positions=new Float32Array(450*3);for(let i=0;i<450;i++){positions[i*3]=(rand()-.5)*60;positions[i*3+1]=(rand()-.5)*25;positions[i*3+2]=(rand()-.5)*60}particles.setAttribute('position',new THREE.BufferAttribute(positions,3));const dust=new THREE.Points(particles,new THREE.PointsMaterial({color:0xb6edf0,size:.045,transparent:true,opacity:.48}));scene.add(dust);
+let yaw=0,pitch=0,vertical=0,oxygen=86,depth=18;const move={x:0,y:0};let last=performance.now();let toastTimer;
+function toast(s){const el=document.getElementById('toast');el.textContent=s;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1700)}
+function updateHud(){document.getElementById('oxygenValue').textContent=Math.round(oxygen)+'%';document.getElementById('oxygenFill').style.width=oxygen+'%';document.getElementById('depthValue').textContent=Math.round(depth)+' m'}
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35))}
+addEventListener('resize',resize);
+let dragging=false,lastX=0,lastY=0;
+renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.004;pitch=Math.max(-1.15,Math.min(1.15,pitch-dy*.0035))});
+renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('pointercancel',()=>dragging=false);
+const zone=document.getElementById('stickZone'),knob=document.getElementById('stick');let stickId=null;
+function stickMove(e){const r=document.getElementById('stickBase').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=37,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}move.x=dx/max;move.y=-dy/max;knob.style.transform='translate('+dx+'px,'+dy+'px)'}
+zone.addEventListener('pointerdown',e=>{e.preventDefault();stickId=e.pointerId;zone.setPointerCapture(stickId);stickMove(e)});
+zone.addEventListener('pointermove',e=>{if(e.pointerId===stickId){e.preventDefault();stickMove(e)}});
+function stickEnd(e){if(e.pointerId!==stickId)return;stickId=null;move.x=move.y=0;knob.style.transform='translate(0,0)'}
+zone.addEventListener('pointerup',stickEnd);zone.addEventListener('pointercancel',stickEnd);
+const rise=document.getElementById('rise');let rising=false;
+rise.addEventListener('pointerdown',e=>{e.preventDefault();rising=true;rise.setPointerCapture(e.pointerId)});rise.addEventListener('pointerup',e=>{e.preventDefault();rising=false});rise.addEventListener('pointercancel',()=>rising=false);
+document.getElementById('scan').addEventListener('click',()=>toast('СКАНИРОВАНИЕ: БИОЛОГИЧЕСКИЕ СИГНАЛЫ ОБНАРУЖЕНЫ'));
+document.addEventListener('contextmenu',e=>e.preventDefault());
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+ camera.position.addScaledVector(forward,move.y*4.2*dt);camera.position.addScaledVector(right,move.x*4.2*dt);
+ if(rising){camera.position.y=Math.min(7,camera.position.y+3.1*dt)}else if(camera.position.y>-7.8){camera.position.y-=.22*dt}
+ camera.position.x=THREE.MathUtils.clamp(camera.position.x,-42,42);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-42,42);
+ camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+ depth=Math.max(0,Math.round(27-camera.position.y));oxygen=Math.max(0,oxygen-dt*.025);updateHud();
+ fishGroup.children.forEach(f=>{const p=f.userData.origin;f.position.x=p.x+Math.sin(now*.00045+f.userData.phase)*1.8;f.position.y=p.y+Math.sin(now*.001+f.userData.phase)*.35;f.position.z=p.z+Math.cos(now*.0004+f.userData.phase)*1.3;f.rotation.y=Math.cos(now*.00045+f.userData.phase)*.6});
+ dust.rotation.y=now*.000025;renderer.render(scene,camera)}
+requestAnimationFrame(animate);toast('ПЛАТО ОБНАРУЖЕНО. ОСМОТРИСЬ ВОКРУГ.');
 </script>
 </body>
 </html>
