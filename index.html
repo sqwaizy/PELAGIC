@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#041b2b">
-<title>PELAGIC — Field Test 0.11.1</title>
+<title>PELAGIC — Field Test 0.12.0</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#041b2b;color:#e8faff;font-family:system-ui,-apple-system,sans-serif;touch-action:none}
@@ -32,7 +32,7 @@ button{outline:none;-webkit-tap-highlight-color:transparent}
 </head>
 <body>
 <div id="game"></div>
-<div id="hud"><div class="brandBlock"><div class="brand">PELAGIC</div><div class="sub">FIELD TEST · 0.11.1</div></div><div class="stats"><div class="stat"><div class="label">OXYGEN</div><div class="track"><div class="fill" id="oxygenFill"></div></div><div class="value" id="oxygenValue">45 s</div></div><div class="stat"><div class="label">DEPTH</div><div class="value" id="depthValue">0 m</div></div><button class="inventoryToggle" id="inventoryToggle">▦ СУМКА <i id="bagCount">0</i></button></div></div>
+<div id="hud"><div class="brandBlock"><div class="brand">PELAGIC</div><div class="sub">FIELD TEST · 0.12.0</div></div><div class="stats"><div class="stat"><div class="label">OXYGEN</div><div class="track"><div class="fill" id="oxygenFill"></div></div><div class="value" id="oxygenValue">45 s</div></div><div class="stat"><div class="label">DEPTH</div><div class="value" id="depthValue">0 m</div></div><button class="inventoryToggle" id="inventoryToggle">▦ СУМКА <i id="bagCount">0</i></button></div></div>
 <div id="inventoryPanel"><div class="inventoryWindow"><div class="inventoryHead"><b>СНАРЯЖЕНИЕ</b><button id="inventoryClose">×</button></div><div class="inventoryResources"><div>◆ <b id="crystalCount">0</b><small> КРИСТАЛЛЫ</small></div><div>❋ <b id="fiberCount">0</b><small> БИОВОЛОКНО</small></div></div><div class="inventorySection">МАТЕРИАЛЫ</div><div class="inventorySlots"><div class="slot">◆ <b id="slotCrystal">0</b><small>КРИСТАЛЛ</small></div><div class="slot">❋ <b id="slotFiber">0</b><small>ВОЛОКНО</small></div><div class="slot">+</div><div class="slot">+</div><div class="slot">+</div><div class="slot">+</div></div><div class="inventorySection">ИЗГОТОВЛЕНИЕ</div><div class="recipe"><div><b>Усиленный баллон</b><small>+15 секунд кислорода · ◆ 3 · ❋ 2</small></div><button id="craftTank">СОЗДАТЬ</button></div><div class="recipe"><div><b>Персональный маяк</b><small>Локальное освещение · ◆ 2 · ❋ 3</small></div><button id="craftBeacon">СОЗДАТЬ</button></div><p id="craftMessage">Собирай материалы при исследовании океана.</p></div></div>
 <div id="controls">
  <div id="stickZone"><div id="stickBase"></div><div id="stick"></div></div>
@@ -100,32 +100,33 @@ bubbleGeo.setAttribute('position',new THREE.BufferAttribute(bubblePositions,3));
 const bubbles=new THREE.Points(bubbleGeo,new THREE.PointsMaterial({color:0xb9f4f0,size:.075,transparent:true,opacity:.38,depthWrite:false}));
 scene.add(bubbles);
 const body=new THREE.Group();
+let bodyYaw=0;
 const suitMat=new THREE.MeshStandardMaterial({color:0x263f4c,roughness:.82,metalness:.12});
 const suitLight=new THREE.MeshStandardMaterial({color:0x9bdde0,roughness:.58,metalness:.18});
 const suitDark=new THREE.MeshStandardMaterial({color:0x142c38,roughness:.92});
 const suitJoint=new THREE.MeshStandardMaterial({color:0x527582,roughness:.68,metalness:.22});
 const suitRubber=new THREE.MeshStandardMaterial({color:0x081b25,roughness:.96});
 const suitGlass=new THREE.MeshStandardMaterial({color:0x4ab7c5,emissive:0x0b5660,emissiveIntensity:.42,roughness:.24,metalness:.28});
-const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.37,.78,5,12),suitMat);torso.position.set(0,-.99,-.82);body.add(torso);
-const abdomen=new THREE.Mesh(new THREE.BoxGeometry(.48,.32,.19),suitDark);abdomen.position.set(0,-1.34,-.88);body.add(abdomen);
-const chest=new THREE.Mesh(new THREE.BoxGeometry(.5,.34,.16),suitDark);chest.position.set(0,-.72,-1.13);body.add(chest);
-const chestPlate=new THREE.Mesh(new THREE.BoxGeometry(.34,.22,.045),suitJoint);chestPlate.position.set(0,-.72,-1.225);body.add(chestPlate);
-const chestMark=new THREE.Mesh(new THREE.BoxGeometry(.19,.055,.025),suitLight);chestMark.position.set(0,-.69,-1.255);body.add(chestMark);
-const statusLamp=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),suitGlass);statusLamp.position.set(-.13,-.78,-1.26);body.add(statusLamp);
-const belt=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.12,12),suitDark);belt.position.set(0,-1.43,-.82);body.add(belt);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.37,.78,5,12),suitMat);torso.position.set(0,-.99,-.28);body.add(torso);
+const abdomen=new THREE.Mesh(new THREE.BoxGeometry(.48,.32,.19),suitDark);abdomen.position.set(0,-1.34,-.31);body.add(abdomen);
+const chest=new THREE.Mesh(new THREE.BoxGeometry(.5,.34,.16),suitDark);chest.position.set(0,-.72,-.48);body.add(chest);
+const chestPlate=new THREE.Mesh(new THREE.BoxGeometry(.34,.22,.045),suitJoint);chestPlate.position.set(0,-.72,-.535);body.add(chestPlate);
+const chestMark=new THREE.Mesh(new THREE.BoxGeometry(.19,.055,.025),suitLight);chestMark.position.set(0,-.69,-.565);body.add(chestMark);
+const statusLamp=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),suitGlass);statusLamp.position.set(-.13,-.78,-.57);body.add(statusLamp);
+const belt=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.12,12),suitDark);belt.position.set(0,-1.43,-.28);body.add(belt);
 for(const side of [-1,1]){
- const strap=new THREE.Mesh(new THREE.BoxGeometry(.085,.62,.055),suitJoint);strap.position.set(side*.24,-.91,-.94);strap.rotation.z=side*-.12;body.add(strap);
- const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.235,12,10),suitMat);shoulder.position.set(side*.46,-.49,-.78);shoulder.scale.set(1.05,.9,1);body.add(shoulder);
- const shoulderPad=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),suitJoint);shoulderPad.position.set(side*.48,-.47,-.91);shoulderPad.scale.set(1,.52,1.08);body.add(shoulderPad);
+ const strap=new THREE.Mesh(new THREE.BoxGeometry(.085,.62,.055),suitJoint);strap.position.set(side*.24,-.91,-.34);strap.rotation.z=side*-.12;body.add(strap);
+ const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.235,12,10),suitMat);shoulder.position.set(side*.46,-.49,-.22);shoulder.scale.set(1.05,.9,1);body.add(shoulder);
+ const shoulderPad=new THREE.Mesh(new THREE.SphereGeometry(.19,10,8),suitJoint);shoulderPad.position.set(side*.48,-.47,-.35);shoulderPad.scale.set(1,.52,1.08);body.add(shoulderPad);
 }
-const tank=new THREE.Mesh(new THREE.CylinderGeometry(.19,.22,.82,12),suitDark);tank.position.set(0,-.98,-.38);tank.rotation.z=.03;body.add(tank);
-const tankCap=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.09,10),suitLight);tankCap.position.set(0,-.53,-.38);body.add(tankCap);
-for(const side of [-1,1]){const tankBand=new THREE.Mesh(new THREE.TorusGeometry(.205,.025,6,12),suitJoint);tankBand.position.set(0,-.79+side*.19,-.38);body.add(tankBand)}
-const hoseCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(.17,-.55,-.42),new THREE.Vector3(.3,-.56,-.56),new THREE.Vector3(.34,-.75,-.78),new THREE.Vector3(.25,-.88,-1.02)]);
+const tank=new THREE.Mesh(new THREE.CylinderGeometry(.19,.22,.82,12),suitDark);tank.position.set(0,-.98,.28);tank.rotation.z=.03;body.add(tank);
+const tankCap=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.09,10),suitLight);tankCap.position.set(0,-.53,.28);body.add(tankCap);
+for(const side of [-1,1]){const tankBand=new THREE.Mesh(new THREE.TorusGeometry(.205,.025,6,12),suitJoint);tankBand.position.set(0,-.79+side*.19,.28);body.add(tankBand)}
+const hoseCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(.17,-.55,.22),new THREE.Vector3(.3,-.56,.04),new THREE.Vector3(.34,-.75,-.18),new THREE.Vector3(.25,-.88,-.42)]);
 const hose=new THREE.Mesh(new THREE.TubeGeometry(hoseCurve,16,.026,6,false),suitRubber);body.add(hose);
 const arms=[];
 for(const side of [-1,1]){
- const arm=new THREE.Group();arm.position.set(side*.43,-.49,-.78);arm.rotation.z=side*-.12;body.add(arm);arms.push({group:arm,side});
+ const arm=new THREE.Group();arm.position.set(side*.43,-.49,-.22);arm.rotation.z=side*-.12;body.add(arm);arms.push({group:arm,side});
  const upper=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.36,5,10),suitMat);upper.position.set(side*.045,-.2,-.035);upper.rotation.z=side*-.12;arm.add(upper);
  const upperSeam=new THREE.Mesh(new THREE.TorusGeometry(.145,.018,6,12),suitJoint);upperSeam.position.set(side*.065,-.29,-.035);upperSeam.rotation.x=Math.PI/2;arm.add(upperSeam);
  const elbow=new THREE.Mesh(new THREE.SphereGeometry(.145,10,8),suitJoint);elbow.position.set(side*.08,-.43,-.075);arm.add(elbow);
@@ -139,12 +140,14 @@ for(const side of [-1,1]){
 }
 const collar=new THREE.Mesh(new THREE.TorusGeometry(.255,.065,10,18),suitLight);collar.position.set(0,-.48,-.83);body.add(collar);
 const collarInner=new THREE.Mesh(new THREE.TorusGeometry(.205,.025,8,16),suitRubber);collarInner.position.set(0,-.49,-.83);body.add(collarInner);
-const pelvis=new THREE.Mesh(new THREE.BoxGeometry(.62,.27,.34),suitMat);pelvis.position.set(0,-1.62,-.76);body.add(pelvis);
+const pelvis=new THREE.Mesh(new THREE.BoxGeometry(.62,.27,.34),suitMat);pelvis.position.set(0,-1.62,-.25);body.add(pelvis);
 const legGroups=[];
-for(const side of [-1,1]){const leg=new THREE.Group();leg.position.set(side*.22,-1.68,-.72);body.add(leg);legGroups.push({group:leg,side});const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.48,5,9),suitMat);thigh.position.set(side*.015,-.27,-.015);leg.add(thigh);const knee=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),suitJoint);knee.position.set(side*.02,-.56,-.08);leg.add(knee);const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.135,.42,5,9),suitMat);shin.position.set(side*.02,-.83,-.12);leg.add(shin);const boot=new THREE.Mesh(new THREE.BoxGeometry(.23,.2,.4),suitDark);boot.position.set(side*.02,-1.1,-.28);leg.add(boot);const sole=new THREE.Mesh(new THREE.BoxGeometry(.235,.045,.41),suitJoint);sole.position.set(side*.02,-1.21,-.28);leg.add(sole)}
-const helmetBrow=new THREE.Mesh(new THREE.TorusGeometry(.29,.035,7,18,Math.PI),suitJoint);helmetBrow.rotation.z=Math.PI;helmetBrow.position.set(0,.24,-.48);body.add(helmetBrow);
-for(const side of [-1,1]){const helmetRail=new THREE.Mesh(new THREE.CapsuleGeometry(.035,.24,4,7),suitLight);helmetRail.position.set(side*.285,.08,-.48);helmetRail.rotation.z=side*-.22;body.add(helmetRail)}
-camera.add(body);scene.add(camera);
+for(const side of [-1,1]){const leg=new THREE.Group();leg.position.set(side*.22,-1.68,-.2);body.add(leg);legGroups.push({group:leg,side});const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.48,5,9),suitMat);thigh.position.set(side*.015,-.27,-.015);leg.add(thigh);const knee=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),suitJoint);knee.position.set(side*.02,-.56,-.08);leg.add(knee);const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.135,.42,5,9),suitMat);shin.position.set(side*.02,-.83,-.12);leg.add(shin);const boot=new THREE.Mesh(new THREE.BoxGeometry(.23,.2,.4),suitDark);boot.position.set(side*.02,-1.1,-.28);leg.add(boot);const sole=new THREE.Mesh(new THREE.BoxGeometry(.235,.045,.41),suitJoint);sole.position.set(side*.02,-1.21,-.28);leg.add(sole)}
+const head=new THREE.Group();body.add(head);
+const helmetBrow=new THREE.Mesh(new THREE.TorusGeometry(.34,.026,7,28,Math.PI),suitJoint);helmetBrow.rotation.z=Math.PI;helmetBrow.scale.set(1.12,1,1);helmetBrow.position.set(0,.22,-.48);head.add(helmetBrow);
+for(const side of [-1,1]){const helmetRail=new THREE.Mesh(new THREE.CapsuleGeometry(.027,.27,4,8),suitLight);helmetRail.position.set(side*.36,.02,-.46);helmetRail.rotation.z=side*-.12;head.add(helmetRail);const hinge=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.045,10),suitJoint);hinge.rotation.z=Math.PI/2;hinge.position.set(side*.39,-.08,-.28);head.add(hinge);const seal=new THREE.Mesh(new THREE.TorusGeometry(.075,.012,6,12),suitRubber);seal.position.set(side*.39,-.08,-.31);head.add(seal)}
+const visorEdge=new THREE.Mesh(new THREE.TorusGeometry(.36,.012,6,32),new THREE.MeshStandardMaterial({color:0x79cbd0,metalness:.25,roughness:.25,transparent:true,opacity:.35}));visorEdge.scale.set(1.12,.82,1);visorEdge.position.set(0,.015,-.49);head.add(visorEdge);
+scene.add(body);scene.add(camera);
 const particles=new THREE.BufferGeometry(),positions=new Float32Array(450*3);for(let i=0;i<450;i++){positions[i*3]=(rand()-.5)*60;positions[i*3+1]=(rand()-.5)*25;positions[i*3+2]=(rand()-.5)*60}particles.setAttribute('position',new THREE.BufferAttribute(positions,3));const dust=new THREE.Points(particles,new THREE.PointsMaterial({color:0xb6edf0,size:.045,transparent:true,opacity:.48}));scene.add(dust);
 const BASE_OXYGEN=45;let maxOxygen=BASE_OXYGEN,resources={crystal:0,fiber:0},tankCrafted=false,beaconCrafted=false;let yaw=0,pitch=0,oxygen=maxOxygen,depth=0,oxygenWarned=false,rising=false,diving=false,dead=false,blackout=0,samples=0;const move={x:0,y:0};const keys={};function refreshKeys(){move.x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);move.y=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);rising=!!keys.Space;diving=!!keys.ShiftLeft||!!keys.ShiftRight}
 addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;refreshKeys();if(e.code==='KeyE'&&!e.repeat)document.getElementById('use').click()});
@@ -189,7 +192,7 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last
  camera.position.x=THREE.MathUtils.clamp(camera.position.x,-42,42);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-42,42);
  camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
  depth=Math.max(0,Math.round(SURFACE_Y-camera.position.y));if(camera.position.y>=SURFACE_Y-.35){oxygen=Math.min(maxOxygen,oxygen+12*dt);oxygenWarned=false}else{oxygen=Math.max(0,oxygen-1*dt);if(oxygen<12&&!oxygenWarned){toast('КИСЛОРОД НА ИСХОДЕ — ВСПЛЫВАЙ!');oxygenWarned=true}}const danger=oxygen<20?(20-oxygen)/20:0;document.getElementById("dangerVignette").style.opacity=String(danger*.94);document.getElementById("blackout").style.opacity="0";if(oxygen<=0){dead=true;blackout=.88;document.getElementById("blackout").style.opacity=String(blackout);rising=diving=false}updateHud();
- const swim=Math.sin(now*.0022),stroke=Math.sin(now*.0031);body.position.y=swim*.032;body.rotation.z=Math.sin(now*.00135)*.026;body.rotation.x=Math.sin(now*.0011)*.018;arms.forEach(({group,side})=>{group.rotation.x=.055+swim*.095+stroke*.045;group.rotation.z=side*(-.12+Math.sin(now*.0018+side)*.035);group.rotation.y=side*(.025+Math.cos(now*.0022+side)*.035)});legGroups.forEach(({group,side})=>{group.rotation.x=Math.sin(now*.0017+side)*.025;group.rotation.z=side*.018});surfaceMat.uniforms.uTime.value=now*.001;const bubbleAttr=bubbles.geometry.attributes.position;for(let i=0;i<bubbleAttr.count;i++){let y=bubbleAttr.getY(i)+dt*(.24+(i%5)*.045);if(y>-.25){y=-28+rand()*4;bubbleAttr.setX(i,(rand()-.5)*48);bubbleAttr.setZ(i,(rand()-.5)*48)}bubbleAttr.setY(i,y)}bubbleAttr.needsUpdate=true;jellyfish.forEach(j=>{const p=j.userData.origin,ph=now*.00035*j.userData.speed+j.userData.phase;j.position.set(p.x+Math.sin(ph)*2.8,p.y+Math.sin(ph*1.4)*1.15,p.z+Math.cos(ph*.8)*2.5);j.rotation.z=Math.sin(ph)*.09});gliders.forEach(g=>{const p=g.userData.origin,ph=now*.0002*g.userData.speed+g.userData.phase;g.position.set(p.x+Math.sin(ph)*9,p.y+Math.sin(ph*.7)*1.2,p.z+Math.cos(ph)*8);g.rotation.y=Math.sin(ph)*.32;g.rotation.z=Math.sin(ph*1.8)*.12});kelpBlades.forEach(k=>{k.mesh.rotation.z=k.base+Math.sin(now*.0011+k.phase)*.12});lightRibbons.forEach(r=>{r.mesh.rotation.z=r.base+Math.sin(now*.00018+r.phase)*.045;r.mesh.material.opacity=.018+(.012*(.5+.5*Math.sin(now*.00032+r.phase)))});sampleNodes.forEach(n=>{if(n.active)n.group.rotation.y=now*.00022});fishGroup.children.forEach(f=>{const p=f.userData.origin,phase=now*.00022*f.userData.speed+f.userData.phase;f.position.x=p.x+Math.sin(phase)*10+Math.sin(phase*.37)*4;f.position.y=Math.min(-1.8,p.y+Math.sin(phase*.8)*1.4);f.position.z=p.z+Math.cos(phase*.72)*12;f.rotation.y=Math.atan2(Math.sin(phase)*.7,Math.cos(phase)*.7)});
+ const swim=Math.sin(now*.0022),stroke=Math.sin(now*.0031);const moveStrength=Math.min(1,Math.hypot(move.x,move.y));const yawDelta=Math.atan2(Math.sin(yaw-bodyYaw),Math.cos(yaw-bodyYaw));bodyYaw+=yawDelta*Math.min(1,dt*3.2);body.position.copy(camera.position);body.position.y+=swim*.018;body.rotation.y=bodyYaw;body.rotation.z=Math.sin(now*.00135)*.012+move.x*.025;body.rotation.x=(diving?.035:rising?-.045:0)+moveStrength*.018;head.rotation.x=pitch*.58;arms.forEach(({group,side})=>{group.rotation.x=.035+swim*.045+stroke*.025+moveStrength*(.16+.10*Math.sin(now*.004+side));group.rotation.z=side*(-.10+Math.sin(now*.0018+side)*.025);group.rotation.y=side*(.018+Math.cos(now*.0022+side)*.025)});legGroups.forEach(({group,side})=>{group.rotation.x=Math.sin(now*.0025+side*Math.PI)*(.018+moveStrength*.13);group.rotation.z=side*.012});surfaceMat.uniforms.uTime.value=now*.001;const bubbleAttr=bubbles.geometry.attributes.position;for(let i=0;i<bubbleAttr.count;i++){let y=bubbleAttr.getY(i)+dt*(.24+(i%5)*.045);if(y>-.25){y=-28+rand()*4;bubbleAttr.setX(i,(rand()-.5)*48);bubbleAttr.setZ(i,(rand()-.5)*48)}bubbleAttr.setY(i,y)}bubbleAttr.needsUpdate=true;jellyfish.forEach(j=>{const p=j.userData.origin,ph=now*.00035*j.userData.speed+j.userData.phase;j.position.set(p.x+Math.sin(ph)*2.8,p.y+Math.sin(ph*1.4)*1.15,p.z+Math.cos(ph*.8)*2.5);j.rotation.z=Math.sin(ph)*.09});gliders.forEach(g=>{const p=g.userData.origin,ph=now*.0002*g.userData.speed+g.userData.phase;g.position.set(p.x+Math.sin(ph)*9,p.y+Math.sin(ph*.7)*1.2,p.z+Math.cos(ph)*8);g.rotation.y=Math.sin(ph)*.32;g.rotation.z=Math.sin(ph*1.8)*.12});kelpBlades.forEach(k=>{k.mesh.rotation.z=k.base+Math.sin(now*.0011+k.phase)*.12});lightRibbons.forEach(r=>{r.mesh.rotation.z=r.base+Math.sin(now*.00018+r.phase)*.045;r.mesh.material.opacity=.018+(.012*(.5+.5*Math.sin(now*.00032+r.phase)))});sampleNodes.forEach(n=>{if(n.active)n.group.rotation.y=now*.00022});fishGroup.children.forEach(f=>{const p=f.userData.origin,phase=now*.00022*f.userData.speed+f.userData.phase;f.position.x=p.x+Math.sin(phase)*10+Math.sin(phase*.37)*4;f.position.y=Math.min(-1.8,p.y+Math.sin(phase*.8)*1.4);f.position.z=p.z+Math.cos(phase*.72)*12;f.rotation.y=Math.atan2(Math.sin(phase)*.7,Math.cos(phase)*.7)});
  dust.rotation.y=now*.000025;const dustPos=dust.geometry.attributes.position;for(let i=0;i<dustPos.count;i++){const y=dustPos.getY(i)+Math.sin(now*.00035+i*1.7)*dt*.018;if(y>13)dustPos.setY(i,-13);else if(y< -13)dustPos.setY(i,13)}dustPos.needsUpdate=true;renderer.render(scene,camera)}
 requestAnimationFrame(animate);toast('ОСМОТРИСЬ ВОКРУГ.');
 </script>
