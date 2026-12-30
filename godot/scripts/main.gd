@@ -13,8 +13,7 @@ func _ready() -> void:
 	ocean.name = "OceanWorld"
 	add_child(ocean)
 
-	player = CharacterBody3D.new()
-	player.set_script(PLAYER_SCRIPT)
+	player = PLAYER_SCRIPT.new()
 	player.name = "Diver"
 	var capsule := CollisionShape3D.new()
 	var capsule_shape := CapsuleShape3D.new()
@@ -39,8 +38,7 @@ func _ready() -> void:
 	add_child(player)
 	player.global_position = Vector3(0, -1.0, 8)
 
-	hud = CanvasLayer.new()
-	hud.set_script(HUD_SCRIPT)
+	hud = HUD_SCRIPT.new()
 	hud.name = "HUD"
 	add_child(hud)
 
